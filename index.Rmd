@@ -26,4 +26,5 @@ output:
 
 # __Examenes__
 ### [Examen1](Assignments/Exmen1.html)
+### [Examen2](Assignments/Examen2.html)
 
