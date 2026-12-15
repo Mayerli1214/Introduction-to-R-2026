@@ -351,13 +351,216 @@ display: none;
 
 <h1 class="title toc-ignore">Examen2</h1>
 <h4 class="author">Mayerli Mercado</h4>
-<h4 class="date">2026-Dec-14, 08:32 PM</h4>
+<h4 class="date">2026-Dec-15, 05:20 PM</h4>
 
 </div>
 
 
 <div id="examen-2" class="section level1">
 <h1>Examen 2</h1>
+<pre class="r"><code>library(ggplot2)
+library(dplyr)
+library(readxl)
+library(tidyverse)
+library(lessR)
+library(readxl)
+library(BSDA)
+library(RVAideMemoire) # shapiro.test
+library(car) # ncvTest
+library(coin) # effect size
+library(rstatix) # effect size</code></pre>
+<div id="anova" class="section level2">
+<h2>Anova</h2>
+<p><strong>Q1.</strong> Compare insect richness among the different
+land-use types using the provided dataset. Use an appropriate
+statistical analysis to determine whether insect richness differs among
+land-use types and interpret your results.</p>
+<pre class="r"><code>insects &lt;- read.csv(&quot;insect_richness.csv&quot;)
+head(insects)</code></pre>
+<pre><code>##   urbanType urbanName Richness lawn
+## 1     three  Suburban       30  Yes
+## 2     eight Developed        3  Yes
+## 3      nine     Dense       22   No
+## 4      nine     Dense        1  Yes
+## 5     eight Developed       22   No
+## 6     eight Developed       15   No</code></pre>
+<pre class="r"><code>insect_aov &lt;- aov(Richness ~ urbanName,
+                  data= insects)
+summary(insect_aov) </code></pre>
+<pre><code>##              Df Sum Sq Mean Sq F value  Pr(&gt;F)   
+## urbanName     3   1944   647.9   4.898 0.00254 **
+## Residuals   236  31216   132.3                   
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<pre class="r"><code>shapiro.test(residuals(insect_aov)) </code></pre>
+<pre><code>## 
+##  Shapiro-Wilk normality test
+## 
+## data:  residuals(insect_aov)
+## W = 0.98187, p-value = 0.003671</code></pre>
+<pre class="r"><code>bartlett.test(Richness ~ urbanName, data= insects) </code></pre>
+<pre><code>## 
+##  Bartlett test of homogeneity of variances
+## 
+## data:  Richness by urbanName
+## Bartlett&#39;s K-squared = 1.2091, df = 3, p-value = 0.7508</code></pre>
+<pre class="r"><code>TukeyHSD(insect_aov)</code></pre>
+<pre><code>##   Tukey multiple comparisons of means
+##     95% family-wise confidence level
+## 
+## Fit: aov(formula = Richness ~ urbanName, data = insects)
+## 
+## $urbanName
+##                         diff         lwr        upr     p adj
+## Developed-Dense     1.433333  -3.5966663  6.4633329 0.8819569
+## Natural-Dense      12.583333   3.3998525 21.7668141 0.0026479
+## Suburban-Dense      3.785714  -0.8060261  8.3774547 0.1456297
+## Natural-Developed  11.150000   1.7397324 20.5602676 0.0128693
+## Suburban-Developed  2.352381  -2.6776186  7.3823805 0.6210733
+## Suburban-Natural   -8.797619 -17.9810999  0.3858618 0.0658910</code></pre>
+<p><br> Adams et al. (2020) examined how to different land-use types
+affect insect diversity in California. Although the dataset violated the
+normality assumption for an ANOVA (p=0.004), variances were homogeneous
+across groups (p=0.751), and the analysis was conducted to match the
+exam structure.The ANOVA indicated a significant difference among at
+least one group (F(3,236)=4.898, p=0.0025, r^2=). Post-hoc Tukey’s HSD
+comparisons pinpointed significant differences between the Natural and
+Dense groups (p=0.0026) and between the Natural and Developed groups
+(p=0.013). Overall, the findings point to a relationship between land
+use and insect diversity, specifically when comparing a natural baseline
+against dense or developed land.<br></p>
+</div>
+<div id="corralation" class="section level2">
+<h2>Corralation</h2>
+<p><strong>Q2.</strong> Using the provided dataset, evaluate the
+relationship between male attractiveness and survival. Perform an
+appropriate correlation analysis, visualize the relationship, and
+interpret your results.</p>
+<pre class="r"><code>guppies &lt;- read.csv(&quot;fish_guppies.csv&quot;)
+head(guppies)</code></pre>
+<pre><code>##   fatherOrnamentation sonAttractiveness
+## 1                0.35             -0.32
+## 2                0.03             -0.03
+## 3                0.14              0.11
+## 4                0.10              0.28
+## 5                0.22              0.31
+## 6                0.23              0.18</code></pre>
+<pre class="r"><code>shapiro.test(guppies$sonAttractiveness)</code></pre>
+<pre><code>## 
+##  Shapiro-Wilk normality test
+## 
+## data:  guppies$sonAttractiveness
+## W = 0.97364, p-value = 0.5329</code></pre>
+<pre class="r"><code>shapiro.test(guppies$fatherOrnamentation)</code></pre>
+<pre><code>## 
+##  Shapiro-Wilk normality test
+## 
+## data:  guppies$fatherOrnamentation
+## W = 0.94899, p-value = 0.09717</code></pre>
+<pre class="r"><code>guppies_cor &lt;- cor.test(guppies$fatherOrnamentation,
+                        guppies$sonAttractiveness,
+                        method = &quot;pearson&quot;)
+guppies_cor</code></pre>
+<pre><code>## 
+##  Pearson&#39;s product-moment correlation
+## 
+## data:  guppies$fatherOrnamentation and guppies$sonAttractiveness
+## t = 4.5371, df = 34, p-value = 0.00006784
+## alternative hypothesis: true correlation is not equal to 0
+## 95 percent confidence interval:
+##  0.3577455 0.7843860
+## sample estimates:
+##       cor 
+## 0.6141043</code></pre>
+<pre class="r"><code>cor &lt;- guppies_cor$estimate
+R_squared &lt;- cor^2
+R_squared</code></pre>
+<pre><code>##      cor 
+## 0.377124</code></pre>
+<pre class="r"><code>p_value &lt;- guppies_cor$p.value
+p_value</code></pre>
+<pre><code>## [1] 0.00006783714</code></pre>
+<p><br> Using data from Brooks (2000), we sought to statistically verify
+the relationship between male ornamentation and offspring
+attractiveness. Shapiro–Wilk tests confirmed that both variables
+followed a normal distribution (p_sA=0.533, p_fO=0.097). Accordingly, we
+performed a Pearson correlation test, which revealed a moderate,
+statistically significant positive correlation between the two traits
+(r=0.614, p less than 0.001). However, these findings should be
+interpreted cautiously because the model accounts for only a modest
+portion of the overall variance (r^2=0.377). While the results point to
+a potential link between male ornamentation and offspring
+attractiveness, refining the statistical model or experimental design
+could better capture the remaining unexplained variability.<br></p>
+</div>
+<div id="t.test" class="section level2">
+<h2>t.test</h2>
+<p><strong>Q3.</strong> Using the provided dataset, compare horn length
+between living and predated lizards. Perform an appropriate statistical
+analysis to determine whether mean horn length differs between the two
+groups and interpret your results.</p>
+<pre class="r"><code>lizard &lt;- read.csv(&quot;chap12e3HornedLizards.csv&quot;)
+head(lizard)</code></pre>
+<pre><code>##   squamosalHornLength Survival
+## 1                25.2   living
+## 2                26.9   living
+## 3                26.6   living
+## 4                25.6   living
+## 5                25.7   living
+## 6                25.9   living</code></pre>
+<pre class="r"><code>byf.shapiro(squamosalHornLength~Survival, data= lizard) # Normality</code></pre>
+<pre><code>## 
+##  Shapiro-Wilk normality tests
+## 
+## data:  squamosalHornLength by Survival 
+## 
+##             W   p-value    
+## killed 0.9345 0.0648207 .  
+## living 0.9606 0.0002234 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<pre class="r"><code>var.test(squamosalHornLength~Survival, data= lizard) # Equal Variance</code></pre>
+<pre><code>## 
+##  F test to compare two variances
+## 
+## data:  squamosalHornLength by Survival
+## F = 1.0607, num df = 29, denom df = 153, p-value = 0.7859
+## alternative hypothesis: true ratio of variances is not equal to 1
+## 95 percent confidence interval:
+##  0.6339331 1.9831398
+## sample estimates:
+## ratio of variances 
+##           1.060711</code></pre>
+<pre class="r"><code>wilcox.test(filter(lizard, Survival == &quot;living&quot;)$squamosalHornLength,
+            filter(lizard, Survival == &quot;killed&quot;)$squamosalHornLength,
+            paired = FALSE,
+            var.equal = TRUE,
+            alternative = c(&quot;two.sided&quot;))</code></pre>
+<pre><code>## 
+##  Wilcoxon rank sum test with continuity correction
+## 
+## data:  filter(lizard, Survival == &quot;living&quot;)$squamosalHornLength and filter(lizard, Survival == &quot;killed&quot;)$squamosalHornLength
+## W = 3438.5, p-value = 0.00002366
+## alternative hypothesis: true location shift is not equal to 0</code></pre>
+<pre class="r"><code>cohens_d(squamosalHornLength ~ Survival, data=lizard)</code></pre>
+<pre><code>## # A tibble: 1 × 7
+##   .y.                 group1 group2 effsize    n1    n2 magnitude
+## * &lt;chr&gt;               &lt;chr&gt;  &lt;chr&gt;    &lt;dbl&gt; &lt;int&gt; &lt;int&gt; &lt;ord&gt;    
+## 1 squamosalHornLength killed living  -0.859    30   154 large</code></pre>
+<p><br> Building upon the work of Young et al. (2004), we aimed to
+statistically validate the relationship between horn length and survival
+in Phrynosoma mcallii. Because the data for one of the groups violated
+the assumption of normality (p_“killed” =0.065, p_“living” &lt;0.001)
+despite showing homogeneity of variance (p=0.7859), we employed a
+two-tailed Wilcoxon test. This analysis revealed a statistically
+significant difference between the two groups (W_((182) )=3438.5,
+p&lt;0.001). Although a Cohen’s test was conducted (ES=-0.859), the
+practical significance of this finding remains undetermined, as this
+metric is unsuitable for measuring effect size in a Wilcoxon test.
+Nevertheless, our results demonstrate a clear divergence in horn length
+between surviving and deceased Phrynosoma mcallii, suggesting that this
+trait may influence predation risk.<br></p>
+</div>
 </div>
 
 

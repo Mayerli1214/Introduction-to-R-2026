@@ -5,3 +5,89 @@ date: "`r format(Sys.time(), '%Y-%b-%d, %I:%M %p')`"
 
 ---
 # Examen 2
+```{r,  message=FALSE}
+library(ggplot2)
+library(dplyr)
+library(readxl)
+library(tidyverse)
+library(lessR)
+library(readxl)
+library(BSDA)
+library(RVAideMemoire) # shapiro.test
+library(car) # ncvTest
+library(coin) # effect size
+library(rstatix) # effect size
+```
+
+## Anova
+__Q1.__ Compare insect richness among the different land-use types using the provided dataset. Use an appropriate statistical analysis to determine whether insect richness differs among land-use types and interpret your results.
+```{r}
+insects <- read.csv("insect_richness.csv")
+head(insects)
+```
+
+```{r}
+insect_aov <- aov(Richness ~ urbanName,
+                  data= insects)
+summary(insect_aov) 
+shapiro.test(residuals(insect_aov)) 
+bartlett.test(Richness ~ urbanName, data= insects) 
+```
+```{r}
+TukeyHSD(insect_aov)
+```
+
+<br> Adams et al. (2020) examined how to different land-use types affect insect diversity in California. Although the dataset violated the normality assumption for an ANOVA (p=0.004), variances were homogeneous across groups (p=0.751), and the analysis was conducted to match the exam structure.The ANOVA indicated a significant difference among at least one group (F(3,236)=4.898, p=0.0025, r^2=). Post-hoc Tukey’s HSD comparisons pinpointed significant differences between the Natural and Dense groups (p=0.0026) and between the Natural and Developed groups (p=0.013). Overall, the findings point to a relationship between land use and insect diversity, specifically when comparing a natural baseline against dense or developed land.<br>
+
+
+## Corralation
+__Q2.__ Using the provided dataset, evaluate the relationship between male attractiveness and survival. Perform an appropriate correlation analysis, visualize the relationship, and interpret your results.
+```{r}
+guppies <- read.csv("fish_guppies.csv")
+head(guppies)
+```
+
+```{r}
+shapiro.test(guppies$sonAttractiveness)
+shapiro.test(guppies$fatherOrnamentation)
+```
+
+```{r}
+guppies_cor <- cor.test(guppies$fatherOrnamentation,
+                        guppies$sonAttractiveness,
+                        method = "pearson")
+guppies_cor
+cor <- guppies_cor$estimate
+R_squared <- cor^2
+R_squared
+p_value <- guppies_cor$p.value
+p_value
+```
+
+<br> Using data from Brooks (2000), we sought to statistically verify the relationship between male ornamentation and offspring attractiveness. Shapiro–Wilk tests confirmed that both variables followed a normal distribution (p_sA=0.533, p_fO=0.097). Accordingly, we performed a Pearson correlation test, which revealed a moderate, statistically significant positive correlation between the two traits (r=0.614, p less than 0.001). However, these findings should be interpreted cautiously because the model accounts for only a modest portion of the overall variance (r^2=0.377). While the results point to a potential link between male ornamentation and offspring attractiveness, refining the statistical model or experimental design could better capture the remaining unexplained variability.<br>
+
+## t.test
+__Q3.__ Using the provided dataset, compare horn length between living and predated lizards. Perform an appropriate statistical analysis to determine whether mean horn length differs between the two groups and interpret your results.
+
+```{r}
+lizard <- read.csv("chap12e3HornedLizards.csv")
+head(lizard)
+```
+
+```{r}
+byf.shapiro(squamosalHornLength~Survival, data= lizard) # Normality
+var.test(squamosalHornLength~Survival, data= lizard) # Equal Variance
+```
+
+```{r}
+wilcox.test(filter(lizard, Survival == "living")$squamosalHornLength,
+            filter(lizard, Survival == "killed")$squamosalHornLength,
+            paired = FALSE,
+            var.equal = TRUE,
+            alternative = c("two.sided"))
+cohens_d(squamosalHornLength ~ Survival, data=lizard)
+```
+
+<br> Building upon the work of Young et al. (2004), we aimed to statistically validate the relationship between horn length and survival in Phrynosoma mcallii. Because the data for one of the groups violated the assumption of normality (p_"killed" =0.065, p_"living" <0.001) despite showing homogeneity of variance (p=0.7859), we employed a two-tailed Wilcoxon test. This analysis revealed a statistically significant difference between the two groups (W_((182) )=3438.5, p<0.001). Although a Cohen's test was conducted (ES=-0.859), the practical significance of this finding remains undetermined, as this metric is unsuitable for measuring effect size in a Wilcoxon test. Nevertheless, our results demonstrate a clear divergence in horn length between surviving and deceased Phrynosoma mcallii, suggesting that this trait may influence predation risk.<br>
+
+
